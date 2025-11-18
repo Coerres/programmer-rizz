@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Date Countdown</title>
+  <style>
+    body{
+      margin:0;
+      font-family:Inter,system-ui;
+      background:#f4e8ff;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .container{
+      text-align:center;
+      background:white;
+      padding:20px 28px;
+      border-radius:16px;
+      box-shadow:0 6px 26px rgba(0,0,0,0.1);
+    }
+
+    button{
+      background:#d7b3ff;
+      border:0;
+      padding:10px 18px;
+      border-radius:10px;
+      font-size:15px;
+      cursor:pointer;
+      transition:0.2s;
+    }
+
+    button:hover{background:#c79aff;}
+
+    /* Popup */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.3);
+      display:none;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .popup{
+      background:#f8f1ff;
+      padding:20px;
+      border-radius:14px;
+      box-shadow:0 6px 26px rgba(0,0,0,0.15);
+    }
+
+    input[type="date"]{
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #c9a7ff;
+      background:white;
+    }
+
+    .count{
+      margin-top:18px;
+      font-size:22px;
+      font-weight:600;
+      color:#6d40a8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Countdown</h2>
+    <button id="openPopup">Datum auswählen</button>
+    <div id="countdown" class="count"></div>
+  </div>
+
+  <!-- Popup -->
+  <div class="overlay" id="popup">
+    <div class="popup">
+      <h3>Wähle ein Datum</h3>
+      <input type="date" id="datePick" />
+    </div>
+  </div>
+
+<script>
+  const popup = document.getElementById('popup');
+  const openBtn = document.getElementById('openPopup');
+  const datePick = document.getElementById('datePick');
+  const countdownEl = document.getElementById('countdown');
+  let targetDate = null;
+
+  openBtn.onclick = ()=>{
+    popup.style.display='flex';
+  };
+
+  popup.onclick = (e)=>{
+    if(e.target === popup) popup.style.display='none';
+  };
+
+  datePick.onchange = ()=>{
+    targetDate = new Date(datePick.value + 'T00:00:00');
+    popup.style.display='none';
+  };
+
+  function updateCountdown(){
+    if(!targetDate){ countdownEl.textContent=''; return; }
+    const now = new Date();
+    const diff = targetDate - now;
+    if(diff <= 0){ countdownEl.textContent = 'Es ist so weit!'; return; }
+    const days = Math.floor(diff/1000/60/60/24);
+    const hours = Math.floor(diff/1000/60/60)%24;
+    const min = Math.floor(diff/1000/60)%60;
+    const sec = Math.floor(diff/1000)%60;
+    countdownEl.textContent = `${days}T ${hours}H ${min}M ${sec}S`;
+  }
+
+  setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
