@@ -43,6 +43,7 @@
       display:none;
       align-items:center;
       justify-content:center;
+      z-index:9999;
     }
 
     .popup{
@@ -50,13 +51,15 @@
       padding:20px;
       border-radius:14px;
       box-shadow:0 6px 26px rgba(0,0,0,0.15);
+      text-align:center;
     }
 
-    input[type="date"]{
+    input{
       padding:10px;
       border-radius:8px;
       border:1px solid #c9a7ff;
       background:white;
+      margin-top:10px;
     }
 
     .count{
@@ -65,6 +68,8 @@
       font-weight:600;
       color:#6d40a8;
     }
+
+    #fireworks{position:fixed;inset:0;pointer-events:none;display:none;z-index:99999;}
   </style>
 </head>
 <body>
@@ -77,41 +82,78 @@
   <!-- Popup -->
   <div class="overlay" id="popup">
     <div class="popup">
-      <h3>Wähle ein Datum</h3>
+      <h3>Wähle Datum & Uhrzeit</h3>
       <input type="date" id="datePick" />
+      <br>
+      <input type="time" id="timePick" />
     </div>
   </div>
+
+  <div id="fireworks"></div>
 
 <script>
   const popup = document.getElementById('popup');
   const openBtn = document.getElementById('openPopup');
   const datePick = document.getElementById('datePick');
+  const timePick = document.getElementById('timePick');
   const countdownEl = document.getElementById('countdown');
+  const fireworksContainer = document.getElementById('fireworks');
+
   let targetDate = null;
 
-  openBtn.onclick = ()=>{
+  openBtn.addEventListener('click', ()=>{
     popup.style.display='flex';
-  };
+  });
 
-  popup.onclick = (e)=>{
+  popup.addEventListener('click', (e)=>{
     if(e.target === popup) popup.style.display='none';
-  };
+  });
 
-  datePick.onchange = ()=>{
-    targetDate = new Date(datePick.value + 'T00:00:00');
+  function updateTarget(){
+    if(!datePick.value || !timePick.value) return;
+    targetDate = new Date(`${datePick.value}T${timePick.value}:00`);
     popup.style.display='none';
-  };
+  }
+
+  datePick.addEventListener('change', updateTarget);
+  timePick.addEventListener('change', updateTarget);
+
+  function startFireworks(){
+    fireworksContainer.style.display='block';
+    for(let i=0;i<25;i++){
+      const p=document.createElement('div');
+      p.style.position='absolute';
+      p.style.width='6px';
+      p.style.height='6px';
+      p.style.background=`hsl(${Math.random()*360},100%,60%)`;
+      p.style.borderRadius='50%';
+      p.style.left=Math.random()*100+'%';
+      p.style.top=Math.random()*100+'%';
+      p.style.opacity='1';
+      p.style.transition='transform 1.2s, opacity 1.2s';
+      fireworksContainer.appendChild(p);
+      setTimeout(()=>{
+        p.style.transform=`translate(${(Math.random()*200-100)}px, ${(Math.random()*200-100)}px) scale(0.1)`;
+        p.style.opacity='0';
+      },50);
+      setTimeout(()=>p.remove(),1500);
+    }
+  }
 
   function updateCountdown(){
     if(!targetDate){ countdownEl.textContent=''; return; }
+
     const now = new Date();
     const diff = targetDate - now;
-    if(diff <= 0){ countdownEl.textContent = 'Es ist so weit!'; return; }
-    const days = Math.floor(diff/1000/60/60/24);
-    const hours = Math.floor(diff/1000/60/60)%24;
-    const min = Math.floor(diff/1000/60)%60;
-    const sec = Math.floor(diff/1000)%60;
-    countdownEl.textContent = `${days}T ${hours}H ${min}M ${sec}S`;
+
+    if(diff <= 0){ countdownEl.textContent = 'Es ist so weit!'; startFireworks(); return; }
+
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor(diff/3600000)%24;
+    const m = Math.floor(diff/60000)%60;
+    const s = Math.floor(diff/1000)%60;
+
+    countdownEl.textContent = `${d}T ${h}H ${m}M ${s}S`;
   }
 
   setInterval(updateCountdown, 1000);
